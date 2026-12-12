@@ -25,6 +25,9 @@ const EN: Record<string, string> = {
   "παραδοθηκε": "Delivered",
   "ολοκληρωθηκε": "Completed",
   "ακυρωθηκε": "Cancelled",
+  /* The two HDCtool's ACS tracker sends when the parcel did not arrive. */
+  "η παραδοση δεν ολοκληρωθηκε": "Delivery could not be completed",
+  "η αποστολη επεστραφη στον αποστολεα": "Your parcel was returned to us",
 };
 
 const IT: Record<string, string> = {
@@ -41,6 +44,8 @@ const IT: Record<string, string> = {
   "παραδοθηκε": "Consegnato",
   "ολοκληρωθηκε": "Completato",
   "ακυρωθηκε": "Annullato",
+  "η παραδοση δεν ολοκληρωθηκε": "Consegna non riuscita",
+  "η αποστολη επεστραφη στον αποστολεα": "Il pacco è stato restituito al mittente",
 };
 
 const FALLBACK: Record<string, string> = {
