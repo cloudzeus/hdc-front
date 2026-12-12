@@ -62,3 +62,15 @@ emails/dist/
 # Stray Claude Code worktree snapshot accidentally carried over from the
 # kolleris eshop copy (Task 1) - not part of the project, never track it.
 .claude/worktrees/
+
+# Τοπικά πρόχειρα στο docs/: mockups, εξαγωγές και υλικό αναφοράς που δεν
+# ανήκουν στο repo. Ο φάκελος docs/ ο ίδιος παρακολουθείται κανονικά.
+/docs/apothiki-app-mockups.html
+/docs/apothiki-app-mockups.pdf
+/docs/hdctool-dashboard-controls-mockup.html
+/docs/kolleris-content-strategy.html
+/docs/kolleris-ekkremotites.html
+/docs/black-friday-kosti.csv
+/docs/content/hdc-terms-faq/backup-*.json
+/docs/google-ads-logo/
+/docs/softone/
