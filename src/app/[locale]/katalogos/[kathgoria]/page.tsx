@@ -147,6 +147,15 @@ async function CategoryBody({
   const t = await getTranslations("katalogos.page");
 
   const asked = await searchParams;
+  /*
+   * The cookie is read BEFORE the gate, and nothing else about it changes.
+   * `cookies()` throws once the request's work unit reaches `phase === 'after'`
+   * — which happens as soon as the response is done, client disconnect
+   * included. The gate's wait (up to 2 s, plus the queue) sits between the
+   * two, so a visitor who gave up took the whole render down with them.
+   */
+  const jar = await cookies();
+
   // Costly views queue for one of a few render slots; see render-gate.ts.
   if (!(await admitListingRender("category", asked))) return <ListingBusy basePath={`/katalogos/${kathgoria}`} />;
 
@@ -157,10 +166,7 @@ async function CategoryBody({
    * is what «ΟΛΕΣ» sends), and a category with nothing for that platform
    * (hand tools, PACKOUT) opens unfiltered rather than empty.
    */
-  const [summary, jar] = await Promise.all([
-    getPlpSummary({ categorySlug: kathgoria }, locale),
-    cookies(),
-  ]);
+  const summary = await getPlpSummary({ categorySlug: kathgoria }, locale);
   const remembered = parsePlatformCookie(jar.get(PLATFORM_COOKIE)?.value);
   const raw =
     remembered && asked.platform == null && summary.platforms[remembered] > 0

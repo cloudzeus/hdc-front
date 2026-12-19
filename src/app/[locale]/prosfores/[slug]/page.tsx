@@ -140,6 +140,15 @@ async function OfferBody({ params, searchParams }: PageProps) {
   if (!offer || !offer.isActive) notFound();
 
   const raw = await searchParams;
+  /*
+   * The cookie is read BEFORE the gate, and nothing else about it changes.
+   * `cookies()` throws once the request's work unit reaches `phase === 'after'`
+   * — which happens as soon as the response is done, client disconnect
+   * included. The gate's wait (up to 2 s, plus the queue) sits between the
+   * two, so a visitor who gave up took the whole render down with them.
+   */
+  const perRow = await getPerRow();
+
   // Costly views queue for one of a few render slots; see render-gate.ts.
   if (!(await admitListingRender("offers", raw))) return <ListingBusy basePath={`/prosfores/${slug}`} />;
   const plpParams = parsePlpParams(raw);
@@ -177,7 +186,6 @@ async function OfferBody({ params, searchParams }: PageProps) {
   const title = offerTitle(offer, locale);
   const description = offerDescription(offer, locale);
 
-  const perRow = await getPerRow();
   const gridCols =
     perRow === 2
       ? "sm:grid-cols-2"
