@@ -31,7 +31,7 @@ export type SemaphoreStats = {
 
 const POLL_MS = 20;
 
-type Waiter = { poll: () => void; timer: ReturnType<typeof setTimeout> };
+type Waiter = { poll: () => void; timer: ReturnType<typeof setTimeout>; done: boolean };
 
 export class Semaphore {
   private active = 0;
@@ -63,17 +63,26 @@ export class Semaphore {
     }
     return new Promise((resolve) => {
       const waiter: Waiter = {
+        done: false,
         poll: () => {
+          /* Το poll ξαναπρογραμματίζεται όσο ο waiter περιμένει, άρα ΠΡΕΠΕΙ να
+             σταματά μόλις απαντηθεί. Χωρίς αυτόν τον έλεγχο, ένας waiter που
+             εξάντλησε την αναμονή άφηνε πίσω του έναν αθάνατο timer κάθε 20 ms:
+             στο kolleris.com 26.000 refused renders σε 2,5 ώρες = 26.000 βρόχοι
+             που δεν σβήνουν ποτέ, heap 4 GB και OOM (19-20/12/2026). */
+          if (waiter.done) return;
           if (this.queue[0] !== waiter || this.active >= this.max) {
             schedule(waiter.poll);
             return;
           }
+          waiter.done = true;
           this.queue.shift();
           this.active++;
           clearTimeout(waiter.timer);
           resolve(this.releaser());
         },
         timer: setTimeout(() => {
+          waiter.done = true;
           const index = this.queue.indexOf(waiter);
           if (index !== -1) this.queue.splice(index, 1);
           this.refused++;
